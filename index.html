@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riyomatika — Mock test</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script defer src="https://unpkg.com/mathlive"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 16px;
+    }
+    h2 { text-align: center; }
+    .question {
+      background: white;
+      padding: 14px;
+      margin: 10px 0;
+      border-radius: 12px;
+    }
+    .options {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    label { cursor: pointer; }
+    math-field {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 10px;
+      border: 1px solid #aaa;
+      border-radius: 8px;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      background: #168b55;
+      color: white;
+      border: 0;
+      border-radius: 10px;
+      font-size: 17px;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>📝 Milliy sertifikat — Mock test</h2>
+  <p>Javoblaringizni belgilang. Yakuniy yuborishdan oldin tekshirib chiqing.</p>
+
+  <div id="questions"></div>
+
+  <button onclick="submitAnswers()">Javoblarni yuborish</button>
+
+  <script>
+    const container = document.getElementById("questions");
+    const answers = {};
+
+    function createQuestion(number, letters) {
+      const box = document.createElement("div");
+      box.className = "question";
+      box.innerHTML = `<b>${number}-savol</b>`;
+
+      const options = document.createElement("div");
+      options.className = "options";
+
+      letters.forEach(letter => {
+        const label = document.createElement("label");
+        label.innerHTML =
+          `<input type="radio" name="q${number}" value="${letter}"> ${letter}`;
+
+        label.querySelector("input").addEventListener("change", () => {
+          answers[number] = letter;
+        });
+
+        options.appendChild(label);
+      });
+
+      box.appendChild(options);
+      container.appendChild(box);
+    }
+
+    for (let i = 1; i <= 32; i++) {
+      createQuestion(i, ["A", "B", "C", "D"]);
+    }
+
+    for (let i = 33; i <= 35; i++) {
+      createQuestion(i, ["A", "B", "C", "D", "E", "F"]);
+    }
+
+    for (let i = 36; i <= 45; i++) {
+      const box = document.createElement("div");
+      box.className = "question";
+      box.innerHTML = `<b>${i}-savol</b>`;
+
+      const field = document.createElement("math-field");
+      field.setAttribute("virtual-keyboard-mode", "on");
+
+      field.addEventListener("input", () => {
+        answers[i] = field.value;
+      });
+
+      box.appendChild(field);
+      container.appendChild(box);
+    }
+
+    function submitAnswers() {
+      const unanswered = [];
+
+      for (let i = 1; i <= 45; i++) {
+        if (!answers[i] || answers[i].trim() === "") {
+          unanswered.push(i);
+        }
+      }
+
+      if (unanswered.length > 0) {
+        alert("Javob berilmagan savollar: " + unanswered.join(", "));
+        return;
+      }
+
+      if (!confirm("Javoblarni yakuniy yuborasizmi? Keyin o‘zgartirib bo‘lmaydi.")) {
+        return;
+      }
+
+      const tg = window.Telegram.WebApp;
+
+      if (tg && tg.initData) {
+        tg.sendData(JSON.stringify(answers));
+      } else {
+        alert("Bu sahifa hozircha Telegram ichida ochilmagan.");
+      }
+    }
+
+    if (window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+  </script>
+</body>
+</html>
